@@ -47,9 +47,6 @@ class RandomMultiRankDataset(IterableDataset):
         self._dp_world_size = dp_world_size
         self._seed = seed
 
-    def __len__(self):
-        return self._num_samples // self._dp_world_size
-
     def __iter__(self):
         gen = torch.Generator()
         gen.manual_seed(self._seed)

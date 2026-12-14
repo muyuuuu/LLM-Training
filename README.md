@@ -95,12 +95,19 @@ torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
   ```bash
   torchrun --nproc_per_node=2 -m unittest tinyllm.tests.all_reduce_test
   ```
-- [x] **DataParallel（基于 `all_reduce`）**：手动实现梯度同步、计算与通信重叠对齐及梯度均值化。
+- [x] **DataParallel）**：手动实现数据并行。
   ```bash
   torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
   ```
-- [ ] **Weight-Sharded Data Parallel（ZeRO-2 思路）**：切分参数/梯度/优化器状态冗余，对比显存占用与通信量变化。
-- [ ] **FSDP（Fully Sharded Data Parallel）**：前向 `all_gather` 聚合权重、反向 `reduce_scatter` 归约梯度，掌握显存换通信的权衡。
+- [x] **DataParallel**：手动实现基于 `bucket` 的数据并行。
+  ```bash
+  torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_bucket_test
+  ```
+- [ ] **ZeRO1**
+- [ ] **ZeRO2**
+- [ ] **ZeRO3**
+- [ ] **张量并行**
+- [ ] **上下文并行**
 
 ### Phase 3：流水并行与混合并行
 
@@ -108,7 +115,7 @@ torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
 
 - [ ] **Pipeline Parallelism（PP）**：按层切分模型到不同 Rank，实现点对点激活值与梯度传递（`send` / `recv`）。
 - [ ] **GPipe Schedule**：实现微批次（Micro-batch）流水调度，分析前/反向阶段划分与 Pipeline Bubble 占比。
-- [ ] **Pipeline + FSDP**：组合流水并行与分片数据并行，处理跨并行维度的通信组划分与梯度同步。
+- [ ] **Pipeline + ZeRO3**：组合流水并行与分片数据并行，处理跨并行维度的通信组划分与梯度同步。
 
 ### Phase 4：4D 并行与 Qwen4 训练
 

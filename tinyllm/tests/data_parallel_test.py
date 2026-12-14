@@ -1,7 +1,7 @@
 import contextlib
+import time
 import unittest
 from copy import deepcopy
-from typing import Self
 
 import torch
 import torch.distributed as dist
@@ -35,7 +35,6 @@ class TestDataParallel(unittest.TestCase):
         )
         cls.group = dist.group.WORLD
 
-
     @classmethod
     def tearDownClass(cls) -> None:
         destroy_dist()
@@ -56,6 +55,7 @@ class TestDataParallel(unittest.TestCase):
 
     def _train_dp_with_grad_accum(self, model, data_loader, loss_fn, device, optim):
         model.train()
+        start = time.perf_counter()
         for epoch in range(self.epoch):
             optim.zero_grad()
             for batch_idx, (data, target) in enumerate(data_loader):
@@ -74,10 +74,18 @@ class TestDataParallel(unittest.TestCase):
                     optim.step()
                     optim.zero_grad()
             if self.rank == 0:
-                self.logger.info(f"DP Epoch {epoch}, Batch {batch_idx}, Loss {loss.item()}")
+                self.logger.info(
+                    f"DP Epoch {epoch}, Batch {batch_idx}, Loss {loss.item()}"
+                )
+        torch.cuda.synchronize()
+        end = time.perf_counter()
+        if self.rank == 0:
+            elapsed_ms = (end - start) * 1000
+            self.logger.info(f"DP Training Time: {elapsed_ms:.2f} ms")
 
     def _stand_train(self, model, data_loader, loss_fn, device, optim):
         model.train()
+        start = time.perf_counter()
         for epoch in range(self.epoch):
             for batch_idx, (data, target) in enumerate(data_loader):
                 data, target = data.to(device), target.to(device)
@@ -90,6 +98,11 @@ class TestDataParallel(unittest.TestCase):
                 self.logger.info(
                     f"STD Epoch {epoch}, Batch {batch_idx}, Loss {loss.item()}"
                 )
+        torch.cuda.synchronize()
+        end = time.perf_counter()
+        if self.rank == 0:
+            elapsed_ms = (end - start) * 1000
+            self.logger.info(f"STD Training Time: {elapsed_ms:.2f} ms")
 
     def _check_param_eps(self, model, ref_model):
         with torch.no_grad():
