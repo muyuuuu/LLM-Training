@@ -91,11 +91,11 @@ torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
 - [x] **多卡基础工具**
   - `utils/dist.py`：分布式环境初始化
   - `data/random_data.py`：实现 `RandomMultiRankDataset`
-- [x] **`all_reduce` 通信练习**（`tests/all_reduce.py`）
+- [x] **`all_reduce` 通信练习**（`tests/all_reduce_test.py`）
   ```bash
   torchrun --nproc_per_node=2 -m unittest tinyllm.tests.all_reduce_test
   ```
-- [x] **DataParallel）**：手动实现数据并行。
+- [x] **DataParallel**：手动实现数据并行。
   ```bash
   torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
   ```
@@ -103,8 +103,22 @@ torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
   ```bash
   torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_bucket_test
   ```
-- [ ] **ZeRO1**
-- [ ] **ZeRO2**
+- [x] **`all_gather_into_tensor` 通信练习** （`tests/all_gather_into_tensor_test.py`）
+  ```bash
+  torchrun --nproc_per_node=2 -m unittest tinyllm.tests.all_gather_into_tensor_test
+  ```
+- [x] **ZeRO1**：切分优化器状态
+  ```bash
+  torchrun --nproc_per_node=2 -m unittest tinyllm.tests.zero1_optim_test
+  ```
+- [x] **`reduce_scatter` 通信练习** （`tests/reduce_scatter_test.py`）
+  ```bash
+  torchrun --nproc_per_node=2 -m unittest tinyllm.tests.reduce_scatter_test
+  ```
+- [x] **ZeRO2**：切分优化器状态、梯度
+  ```bash
+  torchrun --nproc_per_node=2 -m unittest tinyllm.tests.zero2_optim_test
+  ```
 - [ ] **ZeRO3**
 - [ ] **张量并行**
 - [ ] **上下文并行**
