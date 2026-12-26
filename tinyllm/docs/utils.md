@@ -51,8 +51,5 @@
 `feature`(若干 Linear(10,10)+ReLU)→ `sum(dim=1)` → `head`(Linear(10, num_classes))。
 输入形状 `(B, 7, 10)`,输出 `(B, num_classes)`。
 
-> **已知陷阱**:`[nn.Linear(10,10), nn.ReLU()] * (layer_num - 1)` 是列表乘法,
-> 所有层引用**同一个 Linear 实例**(权重共享)。无论 layer_num 多大,
-> 实际唯一参数只有 feature 的 110 + head 的 110 = 220 个。
-> 计算参数量/显存时按 220 算;若要真正的多层网络,应改为推导式
-> `[nn.Sequential(nn.Linear(10,10), nn.ReLU()) for _ in range(layer_num-1)]`。
+`layer_num` 包含输出层。每个 Linear 都有独立的权重和偏置。
+当 `layer_num=20`、`num_classes=10` 时，19 个特征层和 1 个输出层共有 2200 个参数。

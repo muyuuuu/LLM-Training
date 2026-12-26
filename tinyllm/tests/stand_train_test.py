@@ -11,6 +11,12 @@ from tinyllm.utils.seed import set_seed
 
 
 class TestDemoModel(unittest.TestCase):
+    def test_independent_layers(self):
+        model = DemoModel(layer_num=20, num_classes=10)
+        layers = [m for m in model.modules() if isinstance(m, torch.nn.Linear)]
+        self.assertEqual(len(layers), 20)
+        self.assertEqual(sum(p.numel() for p in model.parameters()), 2200)
+
     def test_demo_model(self):
         seed = 20261209
         set_seed(seed)

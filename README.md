@@ -119,7 +119,10 @@ torchrun --nproc_per_node=2 -m unittest tinyllm.tests.data_parallel_test
   ```bash
   torchrun --nproc_per_node=2 -m unittest tinyllm.tests.zero2_optim_test
   ```
-- [ ] **ZeRO3**
+- [x] **ZeRO3**：切分优化器状态、梯度、模型参数
+  ```bash
+  torchrun --nproc_per_node=2 -m unittest tinyllm.tests.zero3_optim_test
+  ```
 - [ ] **张量并行**
 - [ ] **上下文并行**
 

@@ -144,6 +144,17 @@ class TestZero3Optim(unittest.TestCase):
                 f"(accum_steps={accum_steps}, overlap_comm={overlap_comm})."
             )
 
+    def test_backward_releases_parameters(self):
+        model = torch.nn.Linear(1, 1).to(self.device)
+        optim = Zero3Optim(model, self.group)
+        x = torch.ones(1, 1, device=self.device, requires_grad=True)
+        for context in (optim.no_sync(), nullcontext()):
+            with context:
+                model(model(x)).sum().backward()
+            for p in model.parameters():
+                self.assertEqual(optim._active_refs[p], 0)
+                self.assertEqual(p.numel(), 0)
+
     def test_zero3_acc(self):
         self._run_equivalence(accum_steps=2)
 

@@ -5,7 +5,10 @@ class DemoModel(nn.Module):
     def __init__(self, layer_num=1, num_classes=10):
         super().__init__()
 
-        self.feature = nn.Sequential(*[nn.Linear(10, 10), nn.ReLU()] * (layer_num - 1))
+        layers = []
+        for _ in range(layer_num - 1):
+            layers.extend([nn.Linear(10, 10), nn.ReLU()])
+        self.feature = nn.Sequential(*layers)
 
         self.head = nn.Linear(10, num_classes)
 

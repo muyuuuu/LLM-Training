@@ -156,6 +156,9 @@ class Zero3Optim:
         shard_offset = start - self._shard_starts[owner]
 
         def hook(_p: nn.Parameter):
+            # 在参数梯度累加完成后，释放反向传播时物化的完整参数，回收显存。
+            if self._active_refs[_p] > 0:
+                self._release(_p)
             if _p.grad is None:
                 return
             if not self._require_grad_sync:
@@ -202,19 +205,15 @@ class Zero3Optim:
 
             def bwd_pre_hook(_mod, _grad_out, ps=params):
                 for p in ps:
-                    self._acquire(p)
-
-            def bwd_post_hook(_mod, _grad_in, ps=params):
-                for p in ps:
-                    self._release(p)
+                    # 共享参数在一次 backward 中可能触发多次模块级 pre_hook，
+                    # 但只触发一次参数级 post_accumulate_grad_hook，因此只取得一次引用。
+                    if self._active_refs[p] == 0:
+                        self._acquire(p)
 
             self._hook_handles.append(module.register_forward_pre_hook(pre_hook))
             self._hook_handles.append(module.register_forward_hook(fwd_hook))
             self._hook_handles.append(
                 module.register_full_backward_pre_hook(bwd_pre_hook)
-            )
-            self._hook_handles.append(
-                module.register_full_backward_hook(bwd_post_hook)
             )
 
         # 2. 参数级梯度 hook：定向规约到 owner
@@ -231,12 +230,20 @@ class Zero3Optim:
                 self._shard_grad.narrow(0, shard_offset, n).add_(grad_flat)
         self._pending_grads.clear()
 
+    def _release_unused_params(self):
+        # 未参与计算的参数不会触发 post-accumulate hook，更新前须丢弃旧权重。
+        for p, refs in self._active_refs.items():
+            if refs > 0:
+                self._release(p)
+
     def step(self):
+        self._release_unused_params()
         self._sync_grads()
         self._shard.grad = self._shard_grad
         self._optim.step()
 
     def zero_grad(self, set_to_none: bool = True):
+        self._release_unused_params()
         for work, *_ in self._pending_grads:
             work.wait()
         self._pending_grads.clear()
